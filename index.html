@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>PPDO Masbate Portal</title>
+  <style>
+    :root{
+      --bg1:#06233c;
+      --bg2:#020617;
+      --bg3:#083d2e;
+      --card: rgba(255,255,255,.10);
+      --card2: rgba(255,255,255,.07);
+      --ring: rgba(255,255,255,.12);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.70);
+      --muted2: rgba(255,255,255,.45);
+      --accent:#34d399; /* emerald */
+      --accent2:#93c5fd; /* sky */
+      --danger:#fb7185;
+      --warn:#fbbf24;
+      --ok:#86efac;
+      --shadow: 0 10px 30px rgba(0,0,0,.25);
+      --r16:16px;
+      --r24:24px;
+      --r32:32px;
+      --max: 1100px;
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--font);
+      color:var(--text);
+      background: var(--bg2);
+      min-height:100vh;
+    }
+
+    /* background layers */
+    .bg{
+      position:fixed; inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      z-index:-1;
+    }
+    .bg .grad{
+      position:absolute; inset:0;
+      background: radial-gradient(800px 500px at 50% 0%, rgba(255,255,255,.06), transparent 60%),
+                  radial-gradient(700px 500px at 90% 90%, rgba(255,255,255,.05), transparent 55%),
+                  linear-gradient(135deg, rgba(6,35,60,.85), rgba(2,6,23,.95), rgba(8,61,46,.65));
+    }
+    .bg .grid{
+      position:absolute; inset:0;
+      opacity:.08;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,.6) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,.6) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+    .bg .blob1, .bg .blob2{
+      position:absolute;
+      width:520px; height:520px;
+      border-radius:999px;
+      filter: blur(60px);
+      background: rgba(255,255,255,.06);
+    }
+    .bg .blob1{ top:-160px; left:50%; transform:translateX(-50%); }
+    .bg .blob2{ bottom:-160px; right:-120px; }
+
+    .wrap{ max-width:var(--max); margin:0 auto; padding: 28px 16px 60px; }
+
+    /* top bar */
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px;
+      padding:12px 14px;
+      border:1px solid var(--ring);
+      background: rgba(255,255,255,.06);
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+    .pill{
+      display:inline-flex; align-items:center; gap:10px;
+      font-size:12px;
+      color: var(--muted);
+    }
+    .dot{ width:8px; height:8px; border-radius:99px; background: var(--accent); }
+    .nav{
+      display:flex; gap:10px; flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .nav a{
+      text-decoration:none;
+      color:var(--text);
+      font-size:13px;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid var(--ring);
+      background: rgba(255,255,255,.05);
+    }
+    .nav a:hover{ background: rgba(255,255,255,.10); }
+
+    /* hero */
+    .hero{
+      margin-top:18px;
+      padding: 18px 6px 0;
+    }
+    .hero h1{
+      margin: 14px 0 6px;
+      font-size: clamp(26px, 4vw, 40px);
+      letter-spacing: -.02em;
+    }
+    .hero p{ margin:0; color:var(--muted); max-width: 780px; line-height:1.5; }
+
+    .ctaRow{
+      margin-top:14px;
+      display:flex; gap:10px; flex-wrap:wrap;
+    }
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:10px;
+      padding:10px 14px;
+      border-radius: 16px;
+      border:1px solid var(--ring);
+      background: rgba(255,255,255,.07);
+      color:var(--text);
+      text-decoration:none;
+      font-weight:600;
+      font-size:13px;
+    }
+    .btn:hover{ background: rgba(255,255,255,.12); }
+    .btn.primary{
+      background: rgba(52,211,153,.92);
+      color: #071a14;
+      border-color: transparent;
+    }
+    .btn.primary:hover{ background: rgba(52,211,153,.78); }
+
+    /* stats */
+    .stats{
+      margin-top:18px;
+      display:grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap:10px;
+    }
+    @media(max-width:840px){
+      .stats{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+    .stat{
+      border:1px solid var(--ring);
+      background: rgba(255,255,255,.06);
+      border-radius: var(--r24);
+      padding:12px 14px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+    .stat .label{ color: var(--muted); font-size:12px; }
+    .stat .value{ margin-top:4px; font-size:22px; font-weight:800; }
+
+    /* section cards */
+    section.card{
+      margin-top:14px;
+      border:1px solid var(--ring);
+      background: rgba(255,255,255,.08);
+      border-radius: var(--r32);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+    .secHead{
+      display:flex; align-items:flex-end; justify-content:space-between;
+      gap:14px;
+      flex-wrap:wrap;
+    }
+    .secHead h2{ margin:0; font-size:20px; }
+    .secHead p{ margin:4px 0 0; color:var(--muted); font-size:13px; }
+
+    .filters{
+      display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;
+    }
+    .input, select{
+      padding:10px 12px;
+      border-radius: 16px;
+      border:1px solid var(--ring);
+      background: rgba(255,255,255,.07);
+      color: var(--text);
+      outline:none;
+      font-size:13px;
+    }
+    .input{ width: 320px; max-width: 100%; }
+    .input::placeholder{ color: var(--muted2); }
+    option{ color:#0b1220; } /* readable in dropdown */
+
+    .uploadBox{
+      margin-top:12px;
+      padding:12px;
+      border-radius: var(--r24);
+      border:1px dashed rgba(255,255,255,.25);
+      background: rgba(255,255,255,.05);
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      flex-wrap:wrap;
+    }
+    .uploadBox .title{ font-weight:800; font-size:13px; }
+    .uploadBox .sub{ color:var(--muted); font-size:13px; margin-top:2px; line-height:1.35; }
+
+    .plans{
+      margin-top:12px;
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap:10px;
+    }
+    @media(max-width:840px){
+      .plans{ grid-template-columns: 1fr; }
+    }
+    .plan{
+      border:1px solid var(--ring);
+      background: rgba(255,255,255,.08);
+      border-radius: var(--r24);
+      padding: 14px;
+    }
+    .plan:hover{ background: rgba(255,255,255,.12); }
+    .badges{ display:flex; gap:6px; flex-wrap:wrap; }
+    .badge{
+      font-size:11px;
+      padding:6px 10px;
+      border-radius:999px;
+      background: rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.10);
+      color: var(--text);
+      font-weight:700;
+    }
+    .b-blue{ background: rgba(147,197,253,.16); border-color: rgba(147,197,253,.20); }
+    .b-green{ background: rgba(134,239,172,.16); border-color: rgba(134,239,172,.20); }
+    .b-amber{ background: rgba(251,191,36,.16); border-color: rgba(251,191,36,.20); }
+    .b-rose{ background: rgba(251,113,133,.16); border-color: rgba(251,113,133,.20); }
+
+    .plan h3{ margin:10px 0 6px; font-size:15px; line-height:1.35; }
+    .meta{ font-size:13px; color:var(--muted); }
+    .tags{ margin-top:10px; display:flex; gap:6px; flex-wrap:wrap; }
+    .tag{
+      font-size:11px;
+      padding:6px 10px;
+      border-radius:999px;
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.10);
+      color: rgba(255,255,255,.82);
+    }
+    .actions{ margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; }
+    .smallBtn{
+      padding:9px 12px;
+      border-radius: 16px;
+      border:1px solid var(--ring);
+      background: rgba(255,255,255,.07);
+      color: var(--text);
+      text-decoration:none;
+      font-size:13px;
+      font-weight:700;
+      cursor:pointer;
+    }
+    .smallBtn:hover{ background: rgba(255,255,255,.12); }
+    .smallBtn.primary{
+      background: rgba(52,211,153,.92);
+      border-color: transparent;
+      color:#071a14;
+    }
+    .empty{
+      margin-top:12px;
+      border:1px solid var(--ring);
+      background: rgba(255,255,255,.05);
+      border-radius: var(--r24);
+      padding: 14px;
+      color: var(--muted);
+      font-size:13px;
+    }
+
+    .footer{
+      margin-top:14px;
+      border:1px solid var(--ring);
+      background: rgba(255,255,255,.08);
+      border-radius: var(--r32);
+      padding: 16px;
+      color: var(--muted);
+      font-size:13px;
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      flex-wrap:wrap;
+    }
+    .footer strong{ color: var(--text); }
+  </style>
+</head>
+
+<body>
+  <div class="bg">
+    <div class="grad"></div>
+    <div class="grid"></div>
+    <div class="blob1"></div>
+    <div class="blob2"></div>
+  </div>
+
+  <div class="wrap">
+    <div class="topbar">
+      <div class="pill">
+        <span class="dot"></span>
+        <span><strong>PPDO</strong> • Provincial Government of Masbate</span>
+      </div>
+      <div class="nav">
+        <a href="#plans">Plans</a>
+        <a href="#projects">Projects</a>
+        <a href="#maps">Maps</a>
+        <a href="#statistics">Statistics</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </div>
+
+    <div class="hero">
+      <h1>Provincial Planning & Development Office Portal</h1>
+      <p>
+        Central hub for plans, projects, maps, statistics, and official publications of Masbate Province.
+      </p>
+      <div class="ctaRow">
+        <a class="btn primary" href="#plans">Open PLAN Upload Holder</a>
+        <a class="btn" href="#contact">Contact PPDO</a>
+      </div>
+
+      <div class="stats" id="stats">
+        <div class="stat">
+          <div class="label">Total Plans</div>
+          <div class="value" id="statTotal">0</div>
+        </div>
+        <div class="stat">
+          <div class="label">Active</div>
+          <div class="value" id="statActive">0</div>
+        </div>
+        <div class="stat">
+          <div class="label">Draft</div>
+          <div class="value" id="statDraft">0</div>
+        </div>
+        <div class="stat">
+          <div class="label">Superseded</div>
+          <div class="value" id="statSuperseded">0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLANS -->
+    <section class="card" id="plans">
+      <div class="secHead">
+        <div>
+          <h2>PLAN Upload Holder</h2>
+          <p>Repository ng plan books at official publications (searchable + filterable).</p>
+        </div>
+        <div class="filters">
+          <input id="q" class="input" placeholder="Search plans (title, type, sector, tags)…" />
+          <select id="type"></select>
+          <select id="status"></select>
+          <select id="year"></select>
+        </div>
+      </div>
+
+      <div class="uploadBox">
+        <div>
+          <div class="title">Upload Area (Admin-only)</div>
+          <div class="sub">
+            Demo placeholder. Kapag may backend na, dito ang upload form (PDF/Word, cover image, tags, access level).
+          </div>
+        </div>
+        <button class="btn primary" id="addPlanBtn">+ Add New Plan</button>
+      </div>
+
+      <div class="plans" id="plansGrid"></div>
+      <div class="empty" id="emptyState" style="display:none;">
+        Walang match sa filters. Try mo ibang keyword o i-reset sa “All”.
+      </div>
+    </section>
+
+    <!-- PLACEHOLDER SECTIONS -->
+    <section class="card" id="projects">
+      <div class="secHead">
+        <div>
+          <h2>Projects & Programs</h2>
+          <p>(Next) Project tracker: status, funding source, municipality, milestones, geotag links.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="maps">
+      <div class="secHead">
+        <div>
+          <h2>Maps & Planning Atlas</h2>
+          <p>(Next) Embed interactive map + downloadable thematic maps (tourism circuits, land use, hazards, infra).</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="statistics">
+      <div class="secHead">
+        <div>
+          <h2>Statistics & Provincial Profile</h2>
+          <p>(Next) Key indicators dashboard + downloadable tables/PDF. Pwede rin PPA summaries.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer" id="contact">
+      <div>
+        <strong>PPDO Masbate</strong><br/>
+        Masbate City, Philippines • Office hours: 8:00 AM – 5:00 PM
+      </div>
+      <button class="smallBtn" id="feedbackBtn">Send Feedback</button>
+    </div>
+  </div>
+
+  <script>
+    // Sample plan data (replace with real links later)
+    const plans = [
+      {
+        id: "pdpfp-2023-2028",
+        title: "Provincial Development & Physical Framework Plan (PDPFP) 2023–2028",
+        type: "PDPFP",
+        year: 2023,
+        sector: "Integrated Planning",
+        file: "#",
+        status: "Active",
+        tags: ["Framework","Spatial","Investment"]
+      },
+      {
+        id: "pcip-2024-2026",
+        title: "Provincial Commodity Investment Plan (PCIP) 2024–2026",
+        type: "PCIP",
+        year: 2024,
+        sector: "Agriculture",
+        file: "#",
+        status: "Active",
+        tags: ["DA","Value Chain"]
+      },
+      {
+        id: "tourism-2025-2030",
+        title: "Provincial Tourism Development Plan 2025–2030",
+        type: "Tourism Plan",
+        year: 2025,
+        sector: "Tourism",
+        file: "#",
+        status: "Draft",
+        tags: ["DOT","Circuits"]
+      },
+      {
+        id: "climate-resilience-2022",
+        title: "Climate & Disaster Resilience Strategy (Updated 2022)",
+        type: "DRRM/CCA",
+        year: 2022,
+        sector: "Environment",
+        file: "#",
+        status: "Superseded",
+        tags: ["Risk","Adaptation"]
+      }
+    ];
+
+    const el = (id) => document.getElementById(id);
+
+    function uniq(arr){ return Array.from(new Set(arr)); }
+
+    function badgeClass(kind){
+      if(kind === "Active") return "badge b-green";
+      if(kind === "Draft") return "badge b-amber";
+      if(kind === "Superseded") return "badge b-rose";
+      return "badge";
+    }
+    function typeBadge(){ return "badge b-blue"; }
+
+    function renderOptions(){
+      const types = ["All", ...uniq(plans.map(p=>p.type)).sort()];
+      const years = ["All", ...uniq(plans.map(p=>p.year)).sort((a,b)=>b-a)];
+      const statuses = ["All","Active","Draft","Superseded"];
+
+      el("type").innerHTML = types.map(t=>`<option value="${t}">${t}</option>`).join("");
+      el("year").innerHTML = years.map(y=>`<option value="${y}">${y}</option>`).join("");
+      el("status").innerHTML = statuses.map(s=>`<option value="${s}">${s}</option>`).join("");
+    }
+
+    function updateStats(){
+      el("statTotal").textContent = plans.length;
+
+      const active = plans.filter(p=>p.status==="Active").length;
+      const draft = plans.filter(p=>p.status==="Draft").length;
+      const superseded = plans.filter(p=>p.status==="Superseded").length;
+
+      el("statActive").textContent = active;
+      el("statDraft").textContent = draft;
+      el("statSuperseded").textContent = superseded;
+    }
+
+    function getFilters(){
+      return {
+        q: el("q").value.trim().toLowerCase(),
+        type: el("type").value,
+        status: el("status").value,
+        year: el("year").value
+      };
+    }
+
+    function filterPlans(){
+      const {q,type,status,year} = getFilters();
+
+      return plans.filter(p=>{
+        const matchesQ = !q || (
+          p.title.toLowerCase().includes(q) ||
+          p.type.toLowerCase().includes(q) ||
+          p.sector.toLowerCase().includes(q) ||
+          p.tags.join(" ").toLowerCase().includes(q)
+        );
+
+        const matchesType = (type==="All") || (p.type===type);
+        const matchesStatus = (status==="All") || (p.status===status);
+        const matchesYear = (year==="All") || (String(p.year)===String(year));
+
+        return matchesQ && matchesType && matchesStatus && matchesYear;
+      });
+    }
+
+    function renderPlans(){
+      const data = filterPlans();
+      const grid = el("plansGrid");
+      grid.innerHTML = "";
+
+      if(data.length === 0){
+        el("emptyState").style.display = "block";
+        return;
+      }
+      el("emptyState").style.display = "none";
+
+      data.forEach(p=>{
+        const card = document.createElement("div");
+        card.className = "plan";
+
+        card.innerHTML = `
+          <div class="badges">
+            <span class="${typeBadge()}">${p.type}</span>
+            <span class="${badgeClass(p.status)}">${p.status}</span>
+            <span class="badge">${p.year}</span>
+          </div>
+
+          <h3>${p.title}</h3>
+          <div class="meta">Sector: ${p.sector}</div>
+
+          <div class="tags">
+            ${p.tags.map(t=>`<span class="tag">${t}</span>`).join("")}
+          </div>
+
+          <div class="actions">
+            <a class="smallBtn" href="${p.file}" target="_blank" rel="noopener">View</a>
+            <a class="smallBtn primary" href="${p.file}" target="_blank" rel="noopener">Download</a>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function bindEvents(){
+      ["q","type","status","year"].forEach(id=>{
+        el(id).addEventListener("input", renderPlans);
+        el(id).addEventListener("change", renderPlans);
+      });
+
+      el("addPlanBtn").addEventListener("click", ()=>{
+        alert("Demo UI only: kapag may backend na (or Google Drive links), saka natin i-enable ang real upload.");
+      });
+
+      el("feedbackBtn").addEventListener("click", ()=>{
+        alert("Demo: connect contact form + email routing para sa feedback.");
+      });
+    }
+
+    // init
+    renderOptions();
+    updateStats();
+    renderPlans();
+    bindEvents();
+  </script>
+</body>
+</html>
